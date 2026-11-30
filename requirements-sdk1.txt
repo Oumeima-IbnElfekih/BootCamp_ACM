@@ -1,0 +1,4 @@
+mcp[cli]>=1.30,<2
+uvicorn
+httpx
+mysql-connector-python>=9.0
