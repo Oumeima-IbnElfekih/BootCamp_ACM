@@ -255,14 +255,22 @@ class Siege(BaseModel):
     siege: str = "hublot"
 
 
-@mcp.tool(title="Rechercher des vols")
+@mcp.tool(title="Rechercher des vols",annotations={
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True
+    })
 def rechercher_vols(arrivee: str = "tunis") -> list[dict]:
     """Lecture seule : vols vers une ville, du moins cher au plus cher."""
     rows = db.get_vols_by_arrivee(arrivee.strip().lower())
     return [{"id": r["id"], "compagnie": r["compagnie"], "prix_eur": r["prix_eur"]} for r in rows]
 
 
-@mcp.tool(title="Réserver le voyage (MRTR)")
+@mcp.tool(title="Réserver le voyage (MRTR)", annotations={
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": True
+    })
 async def reserver_voyage(
     vol_id: str, hotel_id: str, nuits: int, ctx: Context,
     date_depart: str | None = None, date_retour: str | None = None,
