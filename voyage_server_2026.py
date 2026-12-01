@@ -40,15 +40,175 @@ import db
 
 # ------------------------------- MCP Apps : UI liée à un outil --------------------------------------
 apps = Apps()
-CARTE_BUDGET = """<!doctype html><meta charset="utf-8">
-<body style="font-family:system-ui;margin:0;padding:16px">
-<h3 style="margin:0 0 8px">Budget week-end à Tunis</h3>
-<div id="out">Chargement…</div>
-<script>
-  // Le résultat de l'outil est transmis par l'hôte ; cette démo affiche un contenu statique.
-  document.getElementById('out').innerHTML =
-    '<b>Vol</b> 378 € · <b>Hôtel</b> 220 € · <b>Total</b> 598 €';
-</script></body>"""
+CARTE_BUDGET = """<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget week-end à Tunis</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --brand: #2563eb;
+    --brand-soft: #eff6ff;
+    --accent: #10b981;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .budget-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, .25), 0 2px 6px rgba(15, 23, 42, .06);
+    overflow: hidden;
+    animation: rise .35s ease-out both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .head {
+    padding: 22px 22px 18px;
+    background: linear-gradient(135deg, var(--brand) 0%, #4f46e5 100%);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .head::after {
+    content: "";
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 140px; height: 140px;
+    background: rgba(255, 255, 255, .12);
+    border-radius: 50%;
+  }
+  .head .eyebrow {
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .85;
+    margin: 0 0 6px;
+  }
+  .head h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .head .place {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 13px;
+    opacity: .92;
+    position: relative;
+    z-index: 1;
+  }
+  .rows { padding: 8px 22px 4px; }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .row:last-of-type { border-bottom: none; }
+  .icon {
+    flex: 0 0 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    font-size: 18px;
+  }
+  .row .label { flex: 1; min-width: 0; }
+  .row .label .name { font-size: 14px; font-weight: 600; }
+  .row .label .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .row .amount {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .total {
+    margin: 10px 0 0;
+    padding: 16px 22px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    border-top: 1px solid var(--line);
+  }
+  .total .t-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .total .t-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.01em;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 22px 18px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 999px;
+  }
+  .badge::before { content: "\\2713"; font-weight: 700; }
+</style></head>
+<body>
+  <section class="budget-card">
+    <header class="head">
+      <p class="eyebrow">Estimation du budget</p>
+      <h1>Week-end à Tunis</h1>
+      <span class="place">&#9992; 2 nuits &middot; 1 voyageur</span>
+    </header>
+    <div class="rows">
+      <div class="row">
+        <span class="icon" aria-hidden="true">&#9992;</span>
+        <div class="label">
+          <div class="name">Vol aller-retour</div>
+          <div class="sub">Paris &rarr; Tunis</div>
+        </div>
+        <span class="amount">378 &euro;</span>
+      </div>
+      <div class="row">
+        <span class="icon" aria-hidden="true">&#127976;</span>
+        <div class="label">
+          <div class="name">H&ocirc;tel Carthage</div>
+          <div class="sub">2 nuits &middot; 110 &euro;/nuit</div>
+        </div>
+        <span class="amount">220 &euro;</span>
+      </div>
+    </div>
+    <div class="total">
+      <span class="t-label">Total estim&eacute;</span>
+      <span class="t-value">598 &euro;</span>
+    </div>
+    <span class="badge">Dans le budget</span>
+  </section>
+</body></html>"""
 
 
 @apps.tool(resource_uri="ui://voyage/budget.html", description="Affiche une carte de budget (MCP Apps).")
