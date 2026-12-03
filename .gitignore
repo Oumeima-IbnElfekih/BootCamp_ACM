@@ -2,7 +2,7 @@
 __pycache__/
 *.py[codz]
 *$py.class
-a2a-scenario
+a2a-scenario/.venv
 # C extensions
 *.so
 

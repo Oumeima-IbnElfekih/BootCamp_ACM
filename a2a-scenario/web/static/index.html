@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A2A · Week-end à Tunis</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="5" cy="12" r="2.4"></circle>
+          <circle cx="19" cy="6" r="2.4"></circle>
+          <circle cx="19" cy="18" r="2.4"></circle>
+          <path d="M7.2 11.1 16.8 6.8M7.2 12.9l9.6 4.3"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Week-end à Tunis</h1>
+        <p>Simulateur multi-agents · A2A entre agents, MCP vers les outils</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="pill idle" id="pill">
+        <span class="pill-dot"></span>
+        <span id="pillText">Prêt</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout" id="layout">
+    <section class="column left">
+      <article class="card controls reveal">
+        <div class="card-head">
+          <h2>Pilotage</h2>
+          <span class="card-hint">run_demo.py</span>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Mode</span>
+          <div class="segmented" id="mode" role="tablist" aria-label="Mode d'exécution">
+            <button type="button" data-mode="guided" class="active">Guidé</button>
+            <button type="button" data-mode="auto">Automatique</button>
+            <span class="segmented-thumb" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="field" id="budgetField">
+          <label class="field-label" for="budget">Budget par nuit</label>
+          <div class="input-wrap">
+            <input id="budget" type="number" min="1" step="5" value="120" inputmode="numeric">
+            <span class="input-unit">EUR</span>
+          </div>
+        </div>
+
+        <div class="switches">
+          <label class="switch">
+            <input type="checkbox" id="sansDate">
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            <span class="switch-text"><code>--sans-date</code><small>INPUT_REQUIRED de l'agent Vols</small></span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="poll">
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            <span class="switch-text"><code>--poll</code><small>GetTask au lieu du streaming SSE</small></span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btnRun">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"></path></svg>
+            Lancer le scénario
+          </button>
+          <button type="button" class="btn btn-danger" id="btnStop" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"></rect></svg>
+            Arrêter
+          </button>
+        </div>
+
+        <div class="command-box">
+          <span class="command-label">Commande</span>
+          <code id="command">.venv\Scripts\python.exe run_demo.py --interactif</code>
+        </div>
+      </article>
+
+      <article class="card steps reveal">
+        <div class="card-head">
+          <h2>Parcours guidé</h2>
+          <span class="card-hint" id="stepCounter">0 / 5</span>
+        </div>
+        <div class="progress"><span id="progressBar"></span></div>
+        <ol class="steplist" id="stepList"></ol>
+        <div class="step-detail" id="stepDetail">
+          <p class="step-detail-title">Prêt à démarrer</p>
+          <p class="step-detail-text">Lancez le scénario pour voir l'assistant découvrir les agents, déléguer les tâches et appeler ses outils MCP.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="column right">
+      <article class="card console reveal">
+        <div class="card-head console-head">
+          <div class="console-title">
+            <h2>Flux en direct</h2>
+            <span class="live-badge" id="liveBadge"><span class="live-dot"></span>SSE</span>
+          </div>
+          <div class="console-tools">
+            <label class="mini-switch" title="Suivre automatiquement le flux">
+              <input type="checkbox" id="autoScroll" checked>
+              <span class="mini-track"><span class="mini-knob"></span></span>
+              <span>Défilement auto</span>
+            </label>
+            <button type="button" class="btn btn-ghost btn-small" id="btnClear">Effacer</button>
+          </div>
+        </div>
+
+        <div class="log" id="log" role="log" aria-live="polite">
+          <div class="log-empty" id="logEmpty">
+            <div class="log-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5.5h16M4 12h10M4 18.5h13"></path>
+              </svg>
+            </div>
+            <p>Les échanges A2A et les appels MCP apparaîtront ici.</p>
+            <span>Cliquez sur « Lancer le scénario » pour commencer.</span>
+          </div>
+        </div>
+
+        <footer class="console-foot">
+          <span class="foot-item"><span class="foot-label">Agents</span> Vols :9101 · Hôtels :9102</span>
+          <span class="foot-item"><span class="foot-label">Lignes</span> <span id="lineCount">0</span></span>
+          <span class="foot-item"><span class="foot-label">Durée</span> <span id="duration">0,0 s</span></span>
+        </footer>
+      </article>
+    </section>
+  </main>
+
+  <aside class="askbar" id="askBar" aria-hidden="true">
+    <div class="ask-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.2 9a2.9 2.9 0 1 1 4.2 2.7c-.9.5-1.4 1.1-1.4 2.1"></path>
+        <path d="M12 17.3h.01"></path>
+      </svg>
+    </div>
+    <div class="ask-main">
+      <span class="ask-label">Question de l'agent</span>
+      <p class="ask-question" id="askQuestion">En attente…</p>
+      <div class="ask-chips" id="askChips"></div>
+    </div>
+    <div class="ask-controls">
+      <input id="askInput" type="text" autocomplete="off" placeholder="Votre réponse…" aria-label="Votre réponse">
+      <button type="button" class="btn btn-primary" id="askSend">Répondre</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
